@@ -93,18 +93,7 @@ Story: US-XX / TS-XX  –  Closes #
 - [ ] Code reviewed by another member
 ```
 
-## 6. Protect `main` (do this today – repo owner)
-
-GitHub → **Settings → Branches → Add branch ruleset** (or protection rule) for `main`:
-
-- ✅ Require a pull request before merging
-- ✅ Require **1 approval**
-- ✅ Dismiss stale approvals when new commits are pushed
-- ✅ Block force pushes and branch deletion
-- ✅ Apply to administrators too
-- Settings → General → Pull Requests: enable **Squash merging**, disable the others, enable **Automatically delete head branches**
-
-## 7. Conflict-prevention rules (PHP / MVC specific)
+## 6. Conflict-prevention rules (PHP / MVC specific)
 
 - **Shared files** (router/index, layout/template, config, `functions` or access-control helper, `schema.sql`) have **one owner per sprint**. If you need a change there, ask the owner or make a tiny PR just for that change and merge it fast.
 - One controller/model/view file per feature: avoid two people editing the same file at the same time. Say it in the chat if you must.
@@ -126,7 +115,7 @@ vendor/
 .DS_Store
 ```
 
-## 8. Link GitHub to Scrum
+## 7. Link GitHub to Scrum
 
 - Use **GitHub Projects** with columns: `Backlog | Sprint To do | In progress | In review | Done`.
 - Create **one Issue per user story** (copy ID, story and acceptance criteria from the Excel), label `US` / `TS`, `Must/Should/Could`, `Sprint 1…4`, and a milestone per sprint.
@@ -134,17 +123,7 @@ vendor/
 - A story moves to **Done** only when: PR merged + Definition of Done checked + shown at the Sprint Review and accepted by the PO.
 - Keep the Excel (`Statut`, `Restant (h)`) updated at the Daily.
 
-## 9. Sprint rhythm (1 week)
-
-| Day | What |
-|---|---|
-| Day 1 | Planning (1 h): pick stories, assign owners, split into tasks. Foundations merged by end of day 2. |
-| Daily (15 min, standing) | Done yesterday / doing today / blocked. Update the board. Say which PR needs a review. |
-| Mid-sprint (day 3) | Refinement (30 min) for the next sprint's stories. Everything not started yet is at risk: tell the Scrum Master. |
-| Day 4 | **Code freeze for new features**: only finish, fix, test. |
-| Last day | Review (45 min, demo from `main` on a clean database) + Retrospective (30 min, 1 to 3 actions). |
-
-## 10. Team agreements
+## 8. Team agreements
 
 - Blocked for more than 30 minutes? **Ask.** No one is judged for asking.
 - A review request is the top priority after finishing your current commit.
