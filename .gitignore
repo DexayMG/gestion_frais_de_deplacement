@@ -1,0 +1,9 @@
+config/config.php
+.env
+uploads/*
+!uploads/.gitkeep
+vendor/
+.vscode/
+.idea/
+*.log
+.DS_Store
