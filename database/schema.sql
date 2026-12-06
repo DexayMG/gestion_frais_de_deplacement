@@ -9,7 +9,7 @@ CREATE TABLE utilisateur (
   mot_de_passe  VARCHAR(255) NOT NULL,            -- store a bcrypt/argon2 hash, never plain text
   role          ENUM('ADMIN','MANAGER','EMPLOYE') NOT NULL,
   manager_id    INT NULL,                         -- "encadre": only for EMPLOYE
-  FOREIGN KEY (manager_id) REFERENCES utilisateur(id) ON DELETE SET NULL,
+  FOREIGN KEY (manager_id) REFERENCES utilisateur(id),
   CHECK (manager_id IS NULL OR role = 'EMPLOYE')
 );
 
@@ -23,7 +23,7 @@ CREATE TABLE mission (
   destination VARCHAR(150) NOT NULL,
   date_debut  DATE NOT NULL,
   date_fin    DATE NOT NULL,
-  objectif    VARCHAR(255),
+  objectif    VARCHAR(255) NOT NULL,
   employe_id  INT NOT NULL,
   FOREIGN KEY (employe_id) REFERENCES utilisateur(id),
   CHECK (date_fin >= date_debut)
