@@ -68,3 +68,56 @@ body {
     flex: 1;
     padding: 28px 32px;
 }
+
+.formulaire {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.champ label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.champ input,
+.champ textarea {
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.champ input:focus,
+.champ textarea:focus {
+    outline: none;
+    border-color: #2447C4;
+}
+
+.bouton {
+    background: #1E3A8A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.bouton:hover {
+    background: #2447C4;
+}
