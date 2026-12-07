@@ -9,6 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+csrf_verifier();
+
 $prenom = trim($_POST['prenom'] ?? '');
 $nom = trim($_POST['nom'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? ''));

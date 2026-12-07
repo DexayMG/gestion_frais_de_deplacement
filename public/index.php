@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $upd = $pdo->prepare('UPDATE utilisateur SET derniere_connexion = NOW() WHERE id = :id');
                 $upd->execute(['id' => $u['id']]);
 
-                session_regenerate_id(true);
+                connecter_utilisateur($u);
                 unset($u['mot_de_passe']);
                 $_SESSION['user'] = $u;
                 unset($_SESSION['csrf']);

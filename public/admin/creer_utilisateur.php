@@ -63,6 +63,7 @@ $succes = $_GET['success'] ?? null;
             <?php endif; ?>
 
             <form action="traitement_creation.php" method="post" class="form-layout" id="form-creer-utilisateur">
+                <?= csrf_champ() ?>
                 <!-- Colonne gauche : Informations du compte -->
                 <div class="card">
                     <h2 class="card-title">Informations du compte</h2>
