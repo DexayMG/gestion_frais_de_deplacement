@@ -24,7 +24,7 @@ CREATE TABLE mission (
   destination VARCHAR(150) NOT NULL,
   date_debut  DATE NOT NULL,
   date_fin    DATE NOT NULL,
-  objectif    VARCHAR(255),
+  objectif    VARCHAR(255) NOT NULL,
   employe_id  INT NOT NULL,
   FOREIGN KEY (employe_id) REFERENCES utilisateur(id),
   CHECK (date_fin >= date_debut)
