@@ -29,14 +29,14 @@ $navItems = match ($role) {
         ],
         [
             'label'  => 'Mes missions',
-            'href'   => '#missions',
-            'active' => false,
+            'href'   => 'mes_missions.php',
+            'active' => in_array($currentScript, ['mes_missions.php', 'creer_mission.php'], true),
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
         ],
         [
             'label'  => 'Mes frais',
-            'href'   => '#frais',
-            'active' => false,
+            'href'   => 'mes_frais.php',
+            'active' => in_array($currentScript, ['mes_frais.php', 'declarer_frais.php', 'modifier_frais.php', 'supprimer_frais.php'], true),
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
         ],
         [

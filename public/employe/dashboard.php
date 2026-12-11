@@ -194,8 +194,10 @@ function statutBadgeInfo(string $statut): array
                 <p>Voici un résumé de vos missions et de vos frais.</p>
             </div>
             <div class="topbar-actions">
+
                 <a href="creer_mission.php" class="btn btn-secondary">Nouvelle mission</a>
                 <a href="#declarer-frais" class="btn btn-primary">Déclarer un frais</a>
+
                 <button type="button" class="btn btn-icon" aria-label="Notifications" title="Notifications">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -242,7 +244,7 @@ function statutBadgeInfo(string $statut): array
                     <div>
                         <div class="section-header">
                             <h2 class="section-title">Frais récents</h2>
-                            <a href="#mes-frais" class="section-link">Tout voir</a>
+                            <a href="mes_frais.php" class="section-link">Tout voir</a>
                         </div>
 
                         <div class="table-card">
