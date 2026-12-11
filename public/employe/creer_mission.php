@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/includes/auth_employe.php';
+require_once __DIR__ . '/../../core/securite.php';
 
 $employeId = (int) $currentUser['id'];
 
@@ -21,6 +22,9 @@ function estDateValide(string $date): bool
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // 0. Vérifier le jeton CSRF (bloque avec une erreur 403 s'il est absent ou faux)
+    csrf_verifier();
+
     // 1. Récupérer la saisie
     foreach ($saisie as $champ => $valeur) {
         $saisie[$champ] = trim((string) ($_POST[$champ] ?? ''));
@@ -116,6 +120,7 @@ $succes = isset($_GET['creee']);
 
                 <div class="card">
                     <form method="post" action="">
+                        <?= csrf_champ() ?>
 
                         <div class="form-group">
                             <label for="destination">Destination</label>
