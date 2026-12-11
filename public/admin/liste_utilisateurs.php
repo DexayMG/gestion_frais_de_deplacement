@@ -4,6 +4,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/includes/auth_admin.php';
 require_once __DIR__ . '/../../app/config/db.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Compteurs par rôle pour les onglets de filtre
 $stmtCounts = $pdo->query(
     "SELECT
@@ -112,6 +120,23 @@ function formatConnexion(?string $dateStr): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Utilisateurs — GestionFrais</title>
     <link rel="stylesheet" href="../css/style.css?v=<?= filemtime(__DIR__ . '/../css/style.css') ?>">
+    <style>
+        .actions-cell { text-align: right; white-space: nowrap; }
+        .btn-icon {
+            width: 32px; height: 32px; border-radius: 6px;
+            border: 1px solid var(--border-color, #e2e8f0);
+            background: #fff; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; text-decoration: none; color: var(--text-muted, #64748b);
+            transition: 0.15s;
+        }
+        .btn-icon:hover { background: #f1f5f9; color: var(--text-dark, #0f172a); }
+        .btn-icon.delete { color: #dc2626; }
+        .btn-icon.delete:hover { background: #fef2f2; border-color: #fecaca; }
+        .alert-error {
+            background: #fee2e2; color: #991b1b; border: 1px solid #fecaca;
+            padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;
+        }
+    </style>
 </head>
 <body>
     <?php require_once __DIR__ . '/../../app/includes/sidebar.php'; ?>
@@ -130,6 +155,20 @@ function formatConnexion(?string $dateStr): string
                 <div class="alert alert-success">
                     Nouveau compte utilisateur créé avec succès.
                 </div>
+            <?php endif; ?>
+
+            <?php if (!empty($_SESSION['flash_success'])): ?>
+                <div class="alert alert-success">
+                    <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <?php unset($_SESSION['flash_success']); ?>
+            <?php endif; ?>
+
+            <?php if (!empty($_SESSION['flash_error'])): ?>
+                <div class="alert alert-error">
+                    <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <?php unset($_SESSION['flash_error']); ?>
             <?php endif; ?>
 
             <div class="table-toolbar">
@@ -174,12 +213,13 @@ function formatConnexion(?string $dateStr): string
                             <th>Manager rattaché</th>
                             <th>Statut</th>
                             <th>Dernière connexion</th>
+                            <th style="text-align: right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($utilisateurs)): ?>
                             <tr>
-                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 28px;">
                                     Aucun utilisateur trouvé.
                                 </td>
                             </tr>
@@ -228,6 +268,15 @@ function formatConnexion(?string $dateStr): string
                                     </td>
                                     <td style="color: var(--text-muted);">
                                         <?= htmlspecialchars(formatConnexion($user['derniere_connexion'] ?? null), ENT_QUOTES, 'UTF-8') ?>
+                                    </td>
+                                    <td class="actions-cell">
+                                        <a href="modifier_utilisateur.php?id=<?= (int) $user['id'] ?>" class="btn-icon" title="Modifier">✏️</a>
+
+                                        <form method="post" action="supprimer_utilisateur.php" style="display: inline;" onsubmit="return confirm('Confirmer la suppression définitive de cet utilisateur ?');">
+                                            <input type="hidden" name="id" value="<?= (int) $user['id'] ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <button type="submit" class="btn-icon delete" title="Supprimer">🗑️</button>
+                                        </form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
