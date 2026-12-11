@@ -1,0 +1,89 @@
+:root{
+  --navy:#1e3a8a; --blue:#3a64e8; --btn:#2347c5; --ink:#0f1a33;
+  --muted:#6b7a99; --line:#d9dfec; --teal:#17a398; --soft:#f1f4fd;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+
+/* ---------- brand panel ---------- */
+.brand{position:relative;background:var(--navy);color:#fff;overflow:hidden;display:flex;align-items:center}
+.blob{position:absolute;border-radius:50%;background:var(--blue)}
+.blob-top{width:340px;height:340px;top:-130px;right:-110px}
+.blob-bottom{width:300px;height:300px;bottom:-140px;left:-90px}
+.brand-inner{position:relative;z-index:1;padding:0 46px;width:100%;max-width:560px;margin-top:-6px}
+
+.logo{position:absolute;top:-148px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand-inner{padding-top:0}
+.logo-mark{width:26px;height:26px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+
+.brand h1{font-size:28px;line-height:1.22;font-weight:700;letter-spacing:-.01em;max-width:21ch}
+.lead{margin-top:22px;font-size:13.5px;line-height:1.6;color:#b7c4ea;max-width:46ch}
+
+.features{list-style:none;padding:0;margin-top:22px;display:grid;gap:12px}
+.features li{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:500}
+.tick{width:16px;height:16px;border-radius:50%;background:var(--teal);position:relative;flex:none}
+.tick::after{content:"";position:absolute;left:5px;top:3px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+
+.mission-card{margin-top:28px;background:#fff;color:var(--ink);border-radius:12px;padding:14px;width:232px;display:flex;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pin{width:32px;height:32px;border-radius:9px;background:var(--soft);display:grid;place-items:center;flex:none}
+.mission-card strong{display:block;font-size:11.5px}
+.mission-card small{display:block;font-size:9.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:3px 9px;border-radius:99px;background:#dcf7e6;color:#17803d;font-size:9px;font-weight:600}
+.badge i{width:5px;height:5px;border-radius:50%;background:#17a34a}
+
+/* ---------- form panel ---------- */
+.panel{display:grid;place-items:center;padding:40px 24px}
+.login{width:100%;max-width:232px;min-width:min(100%,330px)}
+.login h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sub{margin-top:14px;font-size:11px;color:var(--muted)}
+
+.login label{display:block;font-size:10px;font-weight:500;margin:26px 0 7px}
+.login label + input,.pw{margin-top:0}
+.login input[type=email],.login input[type=password],.login input[type=text]{
+  width:100%;height:36px;padding:0 12px;font:inherit;font-size:11px;color:var(--ink);
+  border:1px solid var(--line);border-radius:7px;background:#fff;outline:none;
+  transition:border-color .15s, box-shadow .15s}
+.login input::placeholder{color:#8b97b3}
+.login input:focus{border-color:var(--btn);box-shadow:0 0 0 3px rgba(35,71,197,.15)}
+.login label[for=password]{margin-top:16px}
+
+.pw{position:relative}
+.pw input{padding-right:38px!important}
+.pw button{position:absolute;right:4px;top:3px;width:30px;height:30px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:6px}
+.pw button:hover{color:var(--ink)}
+
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.login .check{display:flex;align-items:center;gap:8px;margin:0;font-size:10px;font-weight:400;color:#46536f;cursor:pointer}
+.check input{appearance:none;width:11px;height:11px;border:1px solid #aab4cc;border-radius:3px;margin:0;display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--btn);border-color:var(--btn)}
+.check input:checked::after{content:"";width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-.5px,-.5px)}
+.link{font-size:10px;font-weight:500;color:var(--btn);text-decoration:none}
+.link:hover{text-decoration:underline}
+
+.btn{width:100%;height:36px;margin-top:16px;border:0;border-radius:7px;background:var(--btn);color:#fff;font:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn:hover{background:#1c3aa6}
+.btn:disabled{opacity:.7;cursor:progress}
+
+.note{margin-top:22px;display:flex;gap:9px;padding:11px 12px;border-radius:7px;background:var(--soft);font-size:9.5px;line-height:1.55;color:#4b5877}
+.note svg{flex:none;margin-top:2px}
+
+.alert{margin-top:18px;padding:10px 12px;border-radius:7px;background:#fdecec;color:#b42318;border:1px solid #f6c7c3;font-size:10.5px;line-height:1.5}
+.field-error{border-color:#d92d20!important}
+
+@media (min-width:1100px){
+  .brand h1{font-size:40px}.lead{font-size:16px}.features li{font-size:15px}.logo{font-size:18px;top:-190px}
+  .mission-card{width:300px}.mission-card strong{font-size:14px}.mission-card small{font-size:12px}.badge{font-size:11px}
+  .login{max-width:400px}.login h2{font-size:28px}.sub{font-size:14px}
+  .login label{font-size:13px}.login input[type=email],.login input[type=password],.login input[type=text]{height:46px;font-size:14px}
+  .check,.link,.login .check{font-size:13px!important}.btn{height:46px;font-size:15px}.note{font-size:12.5px}.alert{font-size:13px}
+  .brand-inner{padding:0 64px}
+}
+@media (max-width:860px){
+  .split{grid-template-columns:1fr}
+  .brand{display:none}
+  .login{min-width:0;max-width:400px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

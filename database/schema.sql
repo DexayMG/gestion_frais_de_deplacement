@@ -1,4 +1,4 @@
-CREATE DATABASE gestion_frais CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS gestion_frais CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE gestion_frais;
 
 CREATE TABLE utilisateur (
@@ -6,11 +6,12 @@ CREATE TABLE utilisateur (
   nom           VARCHAR(100) NOT NULL,
   prenom        VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL UNIQUE,
-  mot_de_passe  VARCHAR(255) NOT NULL,            -- store a bcrypt/argon2 hash, never plain text
-  role          ENUM('ADMIN','MANAGER','EMPLOYE') NOT NULL,
-  manager_id    INT NULL,                         -- "encadre": only for EMPLOYE
-  FOREIGN KEY (manager_id) REFERENCES utilisateur(id) ON DELETE SET NULL,
-  CHECK (manager_id IS NULL OR role = 'EMPLOYE')
+  mot_de_passe        VARCHAR(255) NOT NULL,            -- store a bcrypt/argon2 hash, never plain text
+  role                ENUM('ADMIN','MANAGER','EMPLOYE') NOT NULL,
+  statut              ENUM('ACTIF','INACTIF') NOT NULL DEFAULT 'ACTIF',
+  derniere_connexion  DATETIME NULL DEFAULT NULL,
+  manager_id          INT NULL,                         -- "encadre": only for EMPLOYE
+  FOREIGN KEY (manager_id) REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 
 CREATE TABLE categorie_frais (
@@ -23,7 +24,7 @@ CREATE TABLE mission (
   destination VARCHAR(150) NOT NULL,
   date_debut  DATE NOT NULL,
   date_fin    DATE NOT NULL,
-  objectif    VARCHAR(255),
+  objectif    VARCHAR(255) NOT NULL,
   employe_id  INT NOT NULL,
   FOREIGN KEY (employe_id) REFERENCES utilisateur(id),
   CHECK (date_fin >= date_debut)
@@ -63,6 +64,23 @@ CREATE TABLE validation (
 );
 
 DELIMITER //
+
+-- Rule: only EMPLOYE can have a manager_id (replaces CHECK incompatible with ON DELETE SET NULL in MySQL 8+/9+)
+CREATE TRIGGER trg_utilisateur_insert BEFORE INSERT ON utilisateur
+FOR EACH ROW
+BEGIN
+  IF NEW.manager_id IS NOT NULL AND NEW.role <> 'EMPLOYE' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Seul un EMPLOYE peut avoir un manager_id';
+  END IF;
+END//
+
+CREATE TRIGGER trg_utilisateur_update BEFORE UPDATE ON utilisateur
+FOR EACH ROW
+BEGIN
+  IF NEW.manager_id IS NOT NULL AND NEW.role <> 'EMPLOYE' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Seul un EMPLOYE peut avoir un manager_id';
+  END IF;
+END//
 
 -- Rule: a frais can only be VALIDE if it has at least one justificatif
 CREATE TRIGGER trg_frais_valide BEFORE UPDATE ON frais
