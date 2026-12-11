@@ -242,7 +242,7 @@ function statutBadgeInfo(string $statut): array
                     <div>
                         <div class="section-header">
                             <h2 class="section-title">Frais récents</h2>
-                            <a href="#mes-frais" class="section-link">Tout voir</a>
+                            <a href="mes_frais.php" class="section-link">Tout voir</a>
                         </div>
 
                         <div class="table-card">
