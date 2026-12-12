@@ -36,7 +36,7 @@ $navItems = match ($role) {
         [
             'label'  => 'Mes frais',
             'href'   => 'mes_frais.php',
-            'active' => in_array($currentScript, ['mes_frais.php', 'declarer_frais.php', 'modifier_frais.php', 'supprimer_frais.php', 'justificatifs_frais.php'], true),
+            'active' => in_array($currentScript, ['mes_frais.php', 'declarer_frais.php', 'modifier_frais.php', 'supprimer_frais.php', 'detail_frais.php', 'justificatifs_frais.php'], true),
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
         ],
         [
@@ -55,8 +55,8 @@ $navItems = match ($role) {
         ],
         [
             'label'  => "Frais de l'équipe",
-            'href'   => '#',
-            'active' => false,
+            'href'   => 'frais_equipe.php',
+            'active' => in_array($currentScript, ['frais_equipe.php', 'detail_frais.php'], true),
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
         ],
         [
@@ -87,14 +87,14 @@ $navItems = match ($role) {
         ],
         [
             'label'  => 'Catégories de frais',
-            'href'   => '#',
-            'active' => false,
+            'href'   => 'categories.php',
+            'active' => $currentScript === 'categories.php',
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg>',
         ],
         [
             'label'  => 'Statistiques',
-            'href'   => '#',
-            'active' => false,
+            'href' => 'statistiques.php',
+            'active' => $currentScript === 'statistiques.php',
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
         ],
         [
@@ -105,6 +105,25 @@ $navItems = match ($role) {
         ],
     ],
 };
+
+// US-03 : le lien « Mon profil » pointe vers profil.php pour tous les rôles
+$aLienProfil = false;
+foreach ($navItems as &$itemMenu) {
+    if ($itemMenu['label'] === 'Mon profil') {
+        $itemMenu['href']   = 'profil.php';
+        $itemMenu['active'] = $currentScript === 'profil.php';
+        $aLienProfil = true;
+    }
+}
+unset($itemMenu);
+if (!$aLienProfil) {
+    $navItems[] = [
+        'label'  => 'Mon profil',
+        'href'   => 'profil.php',
+        'active' => $currentScript === 'profil.php',
+        'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
+    ];
+}
 ?>
 <aside class="sidebar">
     <div class="sidebar-brand">
