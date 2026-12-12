@@ -50,6 +50,13 @@ function formatDateFr(string $date): string
         </header>
 
         <div class="container">
+
+<?php if (isset($_GET['supprime'])): ?>
+    <div class="alert alert-success">
+        Mission supprimée avec succès.
+    </div>
+<?php endif; ?>
+
             <div class="table-card">
                 <table>
                     <thead>
@@ -60,12 +67,13 @@ function formatDateFr(string $date): string
                             <th>Objectif</th>
                             <th>Frais</th>
                             <th>Total</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($missions)): ?>
                             <tr>
-                                <td colspan="6" class="empty-state">Aucune mission.</td>
+                                <td colspan="7" class="empty-state">Aucune mission.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($missions as $mission): ?>
@@ -76,6 +84,13 @@ function formatDateFr(string $date): string
                                     <td><?= e((string) $mission['objectif']) ?></td>
                                     <td><?= (int) $mission['nb_frais'] ?></td>
                                     <td><?= e(number_format((float) $mission['total_montant'], 2, ',', ' ')) ?> DH</td>
+                                    <td>
+    <a href="supprimer_mission.php?id=<?= (int) $mission['id'] ?>"
+       class="btn btn-secondary">
+        Supprimer
+    </a>
+</td>
+
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
