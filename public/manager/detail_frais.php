@@ -190,7 +190,23 @@ $commentaireSaisi = $flash['commentaire'] ?? '';
                         <p class="empty-state">Aucune décision enregistrée.</p>
                     <?php endif; ?>
 
-                    <?php /* US-22 (Sabah) : le bouton « Marquer comme remboursé » s'ajoute ici pour les frais VALIDE. */ ?>
+<?php if ($frais['statut'] === 'VALIDE'): ?>
+    <form action="traitement_remboursement.php" method="post"
+          style="margin-top: 20px;">
+        <?= csrf_champ() ?>
+
+        <input type="hidden" name="frais_id"
+               value="<?= (int) $frais['id'] ?>">
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"
+                    onclick="return confirm('Confirmer que ce frais a bien été remboursé ?');">
+                Marquer comme remboursé
+            </button>
+        </div>
+    </form>
+<?php endif; ?>
+
                 </div>
             <?php endif; ?>
         </div>
