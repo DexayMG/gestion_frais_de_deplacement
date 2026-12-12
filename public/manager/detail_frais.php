@@ -55,7 +55,7 @@ if (!$frais) {
 }
 
 // Justificatifs joints
-$stmtJ = $pdo->prepare('SELECT nom_fichier, date_upload FROM justificatif WHERE frais_id = :id ORDER BY date_upload');
+$stmtJ = $pdo->prepare('SELECT id, nom_fichier, date_upload FROM justificatif WHERE frais_id = :id ORDER BY date_upload');
 $stmtJ->execute(['id' => $fraisId]);
 $justificatifs = $stmtJ->fetchAll();
 
@@ -146,6 +146,11 @@ $commentaireSaisi = $flash['commentaire'] ?? '';
                             <?php /* Le lien de téléchargement sera ajouté avec US-17 */ ?>
                             <li>
                                 <?= e((string) $j['nom_fichier']) ?>
+                                <a href="../telecharger_justificatif.php?id=<?= (int) $j['id'] ?>"
+   class="btn btn-secondary"
+   style="margin-left: 10px;">
+    Télécharger
+</a>
                                 <span style="color: var(--text-muted);">· ajouté le <?= e(formatDateFr((string) $j['date_upload'])) ?></span>
                             </li>
                         <?php endforeach; ?>
