@@ -52,10 +52,10 @@ $filtreDu      = (string) ($_GET['du'] ?? '');
 $filtreAu      = (string) ($_GET['au'] ?? '');
 
 // Requête : toujours limitée à MES frais, puis filtres facultatifs
-
 $sql = 'SELECT f.id, f.`date`, f.montant, f.statut,
                m.destination, c.libelle AS categorie,
-               v.commentaire AS commentaire_manager
+               v.commentaire AS commentaire_manager,
+               (SELECT COUNT(*) FROM justificatif j WHERE j.frais_id = f.id) AS nb_justificatifs
         FROM frais f
         INNER JOIN mission m ON f.mission_id = m.id
         INNER JOIN categorie_frais c ON f.categorie_id = c.id
@@ -239,11 +239,16 @@ foreach ($fraisListe as $f) {
 
                                     </td>
                                     <td>
+                                        <a href="justificatifs_frais.php?frais_id=<?= (int) $f['id'] ?>" class="section-link">
+                                            Justificatifs (<?= (int) $f['nb_justificatifs'] ?>)
+                                        </a>
                                         <?php if ($f['statut'] === 'EN_ATTENTE'): ?>
+                                            &nbsp;·&nbsp;
                                             <a href="modifier_frais.php?id=<?= (int) $f['id'] ?>" class="section-link">Modifier</a>
                                             &nbsp;·&nbsp;
                                             <a href="supprimer_frais.php?id=<?= (int) $f['id'] ?>" class="section-link" style="color: #b91c1c;">Supprimer</a>
                                         <?php else: ?>
+                                            &nbsp;·&nbsp;
                                             <a href="detail_frais.php?id=<?= (int) $f['id'] ?>" class="section-link">Voir le détail</a>
                                         <?php endif; ?>
                                     </td>
