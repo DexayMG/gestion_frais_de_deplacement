@@ -53,10 +53,11 @@ if (!$justificatif) {
     exit('Justificatif introuvable ou accès refusé.');
 }
 
-// Les fichiers doivent être stockés hors du dossier public.
+// Racine du projet et dossier de stockage (hors du dossier public).
+$projectRoot = realpath(__DIR__ . '/..');
 $storageRoot = realpath(__DIR__ . '/../storage/justificatifs');
 
-if ($storageRoot === false) {
+if ($projectRoot === false || $storageRoot === false) {
     http_response_code(404);
     exit('Stockage indisponible.');
 }
@@ -74,8 +75,19 @@ if (
     exit('Fichier introuvable.');
 }
 
-$fichier = realpath($storageRoot . DIRECTORY_SEPARATOR . $cheminEnregistre);
+// CORRECTION : le chemin enregistré en base est relatif à la RACINE DU PROJET
+// (ex. "storage/justificatifs/20261212_xxx.pdf"). Avant, il était ajouté au
+// dossier de stockage, ce qui doublait le préfixe : storage/justificatifs/storage/justificatifs/...
+// Si la valeur en base ne contient que le nom du fichier, on ajoute le préfixe.
+$prefixe = 'storage/justificatifs/';
 
+if (!str_starts_with($cheminEnregistre, $prefixe)) {
+    $cheminEnregistre = $prefixe . $cheminEnregistre;
+}
+
+$fichier = realpath($projectRoot . DIRECTORY_SEPARATOR . $cheminEnregistre);
+
+// Le fichier doit exister ET rester à l'intérieur du dossier de stockage.
 if (
     $fichier === false ||
     !str_starts_with($fichier, $storageRoot . DIRECTORY_SEPARATOR) ||
@@ -96,6 +108,11 @@ $nomOriginal = $nomOriginal ?: 'justificatif';
 
 $nomAscii = preg_replace('/[^\x20-\x7E]/', '_', $nomOriginal);
 $nomAscii = str_replace(['"', '\\'], '_', $nomAscii);
+
+// Évite qu'un affichage parasite (avertissement, espace) ne s'ajoute au fichier téléchargé.
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
 
 header('Content-Type: application/octet-stream');
 header('X-Content-Type-Options: nosniff');
