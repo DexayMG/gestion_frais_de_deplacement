@@ -38,7 +38,7 @@ function require_auth(?string $requiredRole = null, string $loginPath = '../inde
 function redirect_by_role(string $role): never
 {
     $target = match ($role) {
-        'ADMIN'   => 'admin/liste_utilisateurs.php',
+        'ADMIN'   => 'admin/dashboard.php',
         'EMPLOYE' => 'employe/dashboard.php',
         'MANAGER' => 'manager/dashboard.php',
         default   => 'index.php',
