@@ -52,11 +52,16 @@ $filtreDu      = (string) ($_GET['du'] ?? '');
 $filtreAu      = (string) ($_GET['au'] ?? '');
 
 // Requête : toujours limitée à MES frais, puis filtres facultatifs
-$sql = 'SELECT f.id, f.`date`, f.montant, f.statut, m.destination, c.libelle AS categorie
+
+$sql = 'SELECT f.id, f.`date`, f.montant, f.statut,
+               m.destination, c.libelle AS categorie,
+               v.commentaire AS commentaire_manager
         FROM frais f
         INNER JOIN mission m ON f.mission_id = m.id
         INNER JOIN categorie_frais c ON f.categorie_id = c.id
+        LEFT JOIN validation v ON v.frais_id = f.id
         WHERE m.employe_id = :employe_id';
+
 $params = ['employe_id' => $employeId];
 
 if (isset($statuts[$filtreStatut])) {
@@ -95,6 +100,21 @@ $total = 0.0;
 foreach ($fraisListe as $f) {
     $total += (float) $f['montant'];
 }
+
+$totauxStatuts = [
+    'EN_ATTENTE' => 0.0,
+    'VALIDE' => 0.0,
+    'REMBOURSE' => 0.0,
+];
+
+foreach ($fraisListe as $f) {
+    $statut = (string) $f['statut'];
+
+    if (array_key_exists($statut, $totauxStatuts)) {
+        $totauxStatuts[$statut] += (float) $f['montant'];
+    }
+}
+
 ?>
 <!doctype html>
 <html lang="fr">
@@ -119,6 +139,25 @@ foreach ($fraisListe as $f) {
         </header>
 
         <div class="container">
+           
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px;">
+
+    <div class="card">
+        <p>En attente</p>
+        <h2><?= e(number_format($totauxStatuts['EN_ATTENTE'], 2, ',', ' ')) ?> DH</h2>
+    </div>
+
+    <div class="card">
+        <p>Validé</p>
+        <h2><?= e(number_format($totauxStatuts['VALIDE'], 2, ',', ' ')) ?> DH</h2>
+    </div>
+
+    <div class="card">
+        <p>Remboursé</p>
+        <h2><?= e(number_format($totauxStatuts['REMBOURSE'], 2, ',', ' ')) ?> DH</h2>
+    </div>
+
+</div>
 
             <!-- Filtres -->
             <form method="get" action="" class="card card-compact" style="margin-bottom: 20px;">
@@ -189,6 +228,15 @@ foreach ($fraisListe as $f) {
                                         <span class="badge <?= e(classeBadge((string) $f['statut'])) ?>">
                                             <?= e($statuts[$f['statut']] ?? (string) $f['statut']) ?>
                                         </span>
+
+                                
+<?php if ($f['statut'] === 'REFUSE' && !empty($f['commentaire_manager'])): ?>
+    <div style="margin-top: 6px; font-size: 12px; color: #b91c1c;">
+        <strong>Motif du refus :</strong>
+        <?= e((string) $f['commentaire_manager']) ?>
+    </div>
+<?php endif; ?>
+
                                     </td>
                                     <td>
                                         <?php if ($f['statut'] === 'EN_ATTENTE'): ?>
