@@ -196,7 +196,7 @@ foreach ($fraisListe as $f) {
                                             &nbsp;·&nbsp;
                                             <a href="supprimer_frais.php?id=<?= (int) $f['id'] ?>" class="section-link" style="color: #b91c1c;">Supprimer</a>
                                         <?php else: ?>
-                                            —
+                                            <a href="detail_frais.php?id=<?= (int) $f['id'] ?>" class="section-link">Voir le détail</a>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
