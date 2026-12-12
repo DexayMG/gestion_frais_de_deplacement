@@ -93,8 +93,8 @@ $navItems = match ($role) {
         ],
         [
             'label'  => 'Statistiques',
-            'href'   => '#',
-            'active' => false,
+            'href' => 'statistiques.php',
+            'active' => $currentScript === 'statistiques.php',
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
         ],
         [
