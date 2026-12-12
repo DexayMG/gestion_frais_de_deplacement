@@ -48,8 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $saisie[$champ] = trim((string) ($_POST[$champ] ?? ''));
     }
 
-    // Mission : doit être UNE DE MES missions (sinon quelqu'un pourrait
-    // déclarer un frais sur la mission d'un autre en modifiant le formulaire)
+    // Mission : doit être UNE DE MES missions
     $mesMissionIds = array_map('intval', array_column($missions, 'id'));
     if (!in_array((int) $saisie['mission_id'], $mesMissionIds, true)) {
         $erreurs[] = 'Veuillez choisir une de vos missions.';
@@ -77,8 +76,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs[] = 'La description ne doit pas dépasser 255 caractères.';
     }
 
+    // Validation des éventuels justificatifs envoyés à la création
+    $fichiersValides = [];
+    $allowedMimes = [
+        'application/pdf' => 'pdf',
+        'image/jpeg'      => 'jpg',
+        'image/png'       => 'png',
+    ];
+    $maxSize = 5 * 1024 * 1024; // 5 Mo
+
+    if (!empty($_FILES['justificatifs']) && is_array($_FILES['justificatifs']['name'])) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $nbFichiers = count($_FILES['justificatifs']['name']);
+
+        for ($i = 0; $i < $nbFichiers; $i++) {
+            $err = (int) $_FILES['justificatifs']['error'][$i];
+            if ($err === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $origName = basename((string) $_FILES['justificatifs']['name'][$i]);
+            if ($err !== UPLOAD_ERR_OK) {
+                $erreurs[] = "Erreur lors de l'envoi du fichier « {$origName} ».";
+                continue;
+            }
+            $size = (int) $_FILES['justificatifs']['size'][$i];
+            $tmp  = (string) $_FILES['justificatifs']['tmp_name'][$i];
+            if ($size <= 0 || $size > $maxSize) {
+                $erreurs[] = "Le fichier « {$origName} » dépasse la taille maximale de 5 Mo.";
+                continue;
+            }
+            $mime = (string) $finfo->file($tmp);
+            if (!isset($allowedMimes[$mime])) {
+                $erreurs[] = "Format invalide pour « {$origName} » (PDF, JPG ou PNG uniquement).";
+                continue;
+            }
+            $fichiersValides[] = [
+                'orig_name' => $origName,
+                'tmp_name'  => $tmp,
+                'ext'       => $allowedMimes[$mime],
+            ];
+        }
+    }
+
     if (empty($erreurs)) {
         try {
+            $pdo->beginTransaction();
+
             $stmt = $pdo->prepare(
                 "INSERT INTO frais (montant, `date`, description, statut, mission_id, categorie_id)
                  VALUES (:montant, :date, :description, 'EN_ATTENTE', :mission_id, :categorie_id)"
@@ -90,9 +133,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'mission_id'   => (int) $saisie['mission_id'],
                 'categorie_id' => (int) $saisie['categorie_id'],
             ]);
+            $nouveauFraisId = (int) $pdo->lastInsertId();
+
+            if (!empty($fichiersValides)) {
+                $storageDir = __DIR__ . '/../../storage/justificatifs';
+                if (!is_dir($storageDir)) {
+                    mkdir($storageDir, 0775, true);
+                }
+                $stmtJustif = $pdo->prepare(
+                    'INSERT INTO justificatif (nom_fichier, chemin, frais_id)
+                     VALUES (:nom_fichier, :chemin, :frais_id)'
+                );
+
+                foreach ($fichiersValides as $fv) {
+                    $genName = date('Ymd_His') . '_' . bin2hex(random_bytes(12)) . '.' . $fv['ext'];
+                    $relPath = 'storage/justificatifs/' . $genName;
+                    if (!move_uploaded_file($fv['tmp_name'], $storageDir . '/' . $genName)) {
+                        throw new RuntimeException('Échec de sauvegarde du fichier.');
+                    }
+                    $stmtJustif->execute([
+                        'nom_fichier' => mb_substr($fv['orig_name'], 0, 255),
+                        'chemin'      => $relPath,
+                        'frais_id'    => $nouveauFraisId,
+                    ]);
+                }
+            }
+
+            $pdo->commit();
             header('Location: declarer_frais.php?declare=1');
             exit;
-        } catch (PDOException $e) {
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             $erreurs[] = "Une erreur est survenue lors de l'enregistrement.";
         }
     }
@@ -142,7 +215,7 @@ $succes = isset($_GET['declare']);
                     </div>
                 <?php else: ?>
                     <div class="card">
-                        <form method="post" action="">
+                        <form method="post" action="" enctype="multipart/form-data">
                             <?= csrf_champ() ?>
 
                             <div class="form-group">
@@ -189,6 +262,12 @@ $succes = isset($_GET['declare']);
                                 <label for="description">Description (facultatif)</label>
                                 <textarea id="description" name="description" class="form-control"
                                           rows="3" maxlength="255"><?= e($saisie['description']) ?></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="justificatifs">Justificatifs (facultatif — PDF, JPG, PNG, 5 Mo max)</label>
+                                <input type="file" id="justificatifs" name="justificatifs[]" class="form-control"
+                                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple>
                             </div>
 
                             <div class="form-actions">

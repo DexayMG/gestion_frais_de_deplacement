@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/config/db.php';
@@ -25,9 +26,9 @@ $stmt = $pdo->prepare(
         m.employe_id,
         u.manager_id
      FROM justificatif j
-     JOIN frais f ON j.frais_id = f.id
-     JOIN mission m ON f.mission_id = m.id
-     JOIN utilisateur u ON m.employe_id = u.id
+     INNER JOIN frais f ON j.frais_id = f.id
+     INNER JOIN mission m ON f.mission_id = m.id
+     INNER JOIN utilisateur u ON m.employe_id = u.id
      WHERE j.id = :id
      LIMIT 1"
 );
@@ -45,7 +46,7 @@ $autorise = ($role === 'ADMIN')
 
 if (!$autorise) {
     http_response_code(403);
-    exit('Vous n\'êtes pas autorisé à consulter ce justificatif.');
+    exit("Vous n'êtes pas autorisé à consulter ce justificatif.");
 }
 
 $fullPath = __DIR__ . '/../' . ltrim((string) $doc['chemin'], '/');
