@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Détail d'un frais de mon équipe : point d'arrivée de US-19, porte les décisions (US-21 refuser,
-// US-20 valider et US-22 rembourser s'ajoutent aux emplacements indiqués plus bas).
+// Détail d'un frais de mon équipe : point d'arrivée de US-19, porte les décisions
+// (US-20 valider, US-21 refuser, US-22 rembourser).
 
 require_once __DIR__ . '/../../app/includes/auth_manager.php';
 require_once __DIR__ . '/../../app/config/db.php';
@@ -159,27 +159,40 @@ $commentaireSaisi = $flash['commentaire'] ?? '';
             </div>
 
             <?php if ($frais['statut'] === 'EN_ATTENTE'): ?>
-                <div class="card">
-                    <h2 class="card-title">Décision</h2>
+                            <div class="card">
+                                <h2 class="card-title">Décision</h2>
 
-                    <?php /* US-20 (Ahmad) : le bouton « Valider » s'ajoute ici, à côté du formulaire de refus. */ ?>
+                                <p style="color: var(--text-muted); margin-bottom: 16px;">
+                                    Validation possible uniquement si le frais a au moins un justificatif.
+                                </p>
 
-                    <form action="traitement_refus.php" method="post">
-                        <?= csrf_champ() ?>
-                        <input type="hidden" name="frais_id" value="<?= (int) $frais['id'] ?>">
-                        <div class="form-group">
-                            <label for="commentaire">Motif du refus * (visible par l'employé)</label>
-                            <textarea id="commentaire" name="commentaire" class="form-control" rows="4"
-                                      maxlength="500" required
-                                      placeholder="Ex. Facture illisible, merci de la joindre à nouveau."><?= e((string) $commentaireSaisi) ?></textarea>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-secondary" style="color: #b91c1c;"
-                                    onclick="return confirm('Refuser ce frais ?');">Refuser ce frais</button>
-                        </div>
-                    </form>
-                </div>
-            <?php else: ?>
+                                <form action="traitement_validation.php" method="post" style="margin-bottom: 24px;">
+                                    <?= csrf_champ() ?>
+                                    <input type="hidden" name="frais_id" value="<?= (int) $frais['id'] ?>">
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary"
+                                                onclick="return confirm('Valider ce frais et autoriser son remboursement ?');">
+                                            Valider ce frais
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form action="traitement_refus.php" method="post">
+                                    <?= csrf_champ() ?>
+                                    <input type="hidden" name="frais_id" value="<?= (int) $frais['id'] ?>">
+                                    <div class="form-group">
+                                        <label for="commentaire">Motif du refus * (visible par l'employé)</label>
+                                        <textarea id="commentaire" name="commentaire" class="form-control" rows="4"
+                                                  maxlength="500" required
+                                                  placeholder="Ex. Facture illisible, merci de la joindre à nouveau."><?= e((string) $commentaireSaisi) ?></textarea>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-secondary" style="color: #b91c1c;"
+                                                onclick="return confirm('Refuser ce frais ?');">Refuser ce frais</button>
+                                    </div>
+                                </form>
+                            </div>
+                        <?php else: ?>
                 <div class="card">
                     <h2 class="card-title">Décision</h2>
                     <?php if ($decision): ?>
