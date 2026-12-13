@@ -267,6 +267,12 @@ body {
     gap: 12px;
 }
 
+.table-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 /* Boutons */
 .btn {
     padding: 10px 18px;

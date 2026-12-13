@@ -57,6 +57,12 @@ function formatDateFr(string $date): string
     </div>
 <?php endif; ?>
 
+<?php if (isset($_GET['modifie'])): ?>
+    <div class="alert alert-success">
+        Mission modifiée avec succès.
+    </div>
+<?php endif; ?>
+
             <div class="table-card">
                 <table>
                     <thead>
@@ -85,11 +91,17 @@ function formatDateFr(string $date): string
                                     <td><?= (int) $mission['nb_frais'] ?></td>
                                     <td><?= e(number_format((float) $mission['total_montant'], 2, ',', ' ')) ?> DH</td>
                                     <td>
-    <a href="supprimer_mission.php?id=<?= (int) $mission['id'] ?>"
-       class="btn btn-secondary">
-        Supprimer
-    </a>
-</td>
+                                        <div class="table-actions">
+                                            <a href="modifier_mission.php?id=<?= (int) $mission['id'] ?>"
+                                               class="btn btn-secondary">
+                                                Modifier
+                                            </a>
+                                            <a href="supprimer_mission.php?id=<?= (int) $mission['id'] ?>"
+                                               class="btn btn-secondary">
+                                                Supprimer
+                                            </a>
+                                        </div>
+                                    </td>
 
                                 </tr>
                             <?php endforeach; ?>
