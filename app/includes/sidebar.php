@@ -60,12 +60,6 @@ $navItems = match ($role) {
             'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
         ],
         [
-            'label'  => 'Rapports',
-            'href'   => '#',
-            'active' => false,
-            'icon'   => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
-        ],
-        [
             'label'  => 'Mon profil',
             'href'   => '#',
             'active' => false,
